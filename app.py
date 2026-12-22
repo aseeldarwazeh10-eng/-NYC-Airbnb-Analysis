@@ -58,12 +58,11 @@ def load_data():
         downloaded_file = gdown.download(
             url,
             FILE_PATH,
-            quiet=False,
-            fuzzy=True
+            quiet=False
         )
 
         if downloaded_file is None:
-            raise RuntimeError("Could not download the dataset.")
+            raise RuntimeError("Dataset download failed.")
 
     df = pd.read_csv(FILE_PATH)
 
@@ -83,21 +82,13 @@ except Exception as e:
     st.exception(e)
     st.stop()
 
-
-# Rename columns for easier use
 df.columns = df.columns.str.strip()
 
 df = df.rename(columns={
     "neighbourhood_group_cleansed": "neighbourhood_group",
-    "neighbourhood_cleansed": "neighbourhood",
-    "room_type": "room_type",
-    "number_of_reviews": "number_of_reviews",
-    "minimum_nights": "minimum_nights",
-    "availability_365": "availability_365",
-    "review_scores_rating": "review_scores_rating"
+    "neighbourhood_cleansed": "neighbourhood"
 })
 
-# Convert numeric columns
 numeric_columns = [
     "price",
     "number_of_reviews",
@@ -109,11 +100,11 @@ numeric_columns = [
 for col in numeric_columns:
     if col in df.columns:
         df[col] = pd.to_numeric(
-            df[col].astype(str).str.replace("$", "", regex=False)
+            df[col].astype(str)
+            .str.replace("$", "", regex=False)
             .str.replace(",", "", regex=False),
             errors="coerce"
         )
-
 
 # -----------------------------------
 # HEADER
@@ -127,7 +118,6 @@ visualizations and data analysis.
 """)
 
 st.divider()
-
 
 # -----------------------------------
 # SIDEBAR FILTERS
@@ -155,7 +145,6 @@ if "neighbourhood_group" in df.columns:
         )
     ]
 
-
 if "room_type" in df.columns:
 
     room_types = sorted(
@@ -171,7 +160,6 @@ if "room_type" in df.columns:
     filtered_df = filtered_df[
         filtered_df["room_type"].isin(selected_rooms)
     ]
-
 
 if "price" in df.columns:
 
@@ -198,10 +186,8 @@ if "price" in df.columns:
                 )
             ]
 
-
 st.sidebar.markdown("---")
 st.sidebar.info("Use the filters to explore the dataset.")
-
 
 # -----------------------------------
 # KPI METRICS
@@ -232,13 +218,14 @@ col1, col2, col3, col4 = st.columns(4)
 col1.metric("Total Listings", f"{total_listings:,.0f}")
 col2.metric("Average Price", f"${average_price:,.2f}")
 col3.metric("Total Reviews", f"{total_reviews:,.0f}")
+
 col4.metric(
     "Average Rating",
-    f"{average_rating:.2f}" if pd.notna(average_rating) else "N/A"
+    f"{average_rating:.2f}"
+    if pd.notna(average_rating) else "N/A"
 )
 
 st.divider()
-
 
 # -----------------------------------
 # PAGE NAVIGATION
@@ -249,7 +236,6 @@ tab1, tab2, tab3 = st.tabs([
     "💰 Price Analysis",
     "🏠 Availability & Details"
 ])
-
 
 # -----------------------------------
 # TAB 1: OVERVIEW
@@ -327,7 +313,6 @@ with tab1:
 
         st.plotly_chart(fig, use_container_width=True)
 
-
 # -----------------------------------
 # TAB 2: PRICE ANALYSIS
 # -----------------------------------
@@ -400,7 +385,6 @@ with tab2:
     else:
         st.warning("Price information is not available.")
 
-
 # -----------------------------------
 # TAB 3: AVAILABILITY & DETAILS
 # -----------------------------------
@@ -457,7 +441,6 @@ with tab3:
         f"{len(filtered_df):,} filtered listings."
     )
 
-
 # -----------------------------------
 # FOOTER
 # -----------------------------------
@@ -469,4 +452,3 @@ st.markdown("""
 NYC Airbnb Data Analysis | Python • Streamlit • Plotly
 </div>
 """, unsafe_allow_html=True)
-
