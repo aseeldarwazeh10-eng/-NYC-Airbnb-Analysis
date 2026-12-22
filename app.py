@@ -88,6 +88,8 @@ df = df.rename(columns={
     "neighbourhood_group_cleansed": "neighbourhood_group",
     "neighbourhood_cleansed": "neighbourhood"
 })
+# Remove duplicate column names
+df = df.loc[:, ~df.columns.duplicated()].copy()
 
 numeric_columns = [
     "price",
